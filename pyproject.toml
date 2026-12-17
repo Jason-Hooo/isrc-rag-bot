@@ -26,4 +26,6 @@ dependencies = [
 package = false
 # opentelemetry-sdk 1.46 removed LogExporter, which traceloop-sdk (via chainlit -> literalai)
 # still imports, so `import chainlit` fails. Drop this once traceloop-sdk supports 1.46+.
-constraint-dependencies = ["opentelemetry-sdk<1.46"]
+# pydantic 2.14 breaks chat memory serialization in llama-index-core, so the bot silently forgets
+# earlier turns. Drop this once llama-index-core supports 2.14+.
+constraint-dependencies = ["opentelemetry-sdk<1.46", "pydantic<2.14"]
