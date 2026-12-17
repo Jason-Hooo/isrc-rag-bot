@@ -6,17 +6,15 @@
 
 ## Build, Test, and Development Commands
 
-Use Python 3.11 or newer. From the repository root:
+Use Python 3.11 or newer and [uv](https://docs.astral.sh/uv/) for dependency management. From the repository root:
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+uv sync
 cp .env.example .env
-chainlit run app.py -w
+uv run chainlit run app.py -w
 ```
 
-Fill in `.env` and provide the Google credentials file before starting; the app connects to external services during initialization. `python -m py_compile app.py src/*.py` checks Python syntax. `docker build -t isrc-rag-bot:v1 .` builds the deployment image; see `README.md` for the container run command and required credential mount.
+Fill in `.env` and provide the Google credentials file before starting; the app connects to external services during initialization. Add or remove dependencies with `uv add` / `uv remove`, and commit `pyproject.toml` and `uv.lock` together. `uv run python -m py_compile app.py src/*.py` checks Python syntax. `docker build -t isrc-rag-bot:v1 .` builds the deployment image; see `README.md` for the container run command and required credential mount.
 
 ## Coding Style & Naming Conventions
 
@@ -27,6 +25,12 @@ Follow the existing Python style: four-space indentation, `snake_case` for funct
 There is no committed test suite or coverage threshold. For changes to retrieval, verify topic/category filtering and fallback behavior with representative local documents or isolated tests using mocked external clients. If adding automated tests, place them in `tests/` and name files `test_*.py`; document any new test dependency and command in the pull request. Run the syntax check above before submitting.
 
 ## Commit & Pull Request Guidelines
+
+At the end of every task that changes files, give the user a commit message for that work:
+
+- Conventional Commits format, in English, e.g. `feat: add topic filter`.
+- A single line only: no body and no footer.
+- The user is the sole author. Never add `Co-Authored-By`, "Generated with", or any other AI attribution to commits or pull requests.
 
 Recent commits use prefixes such as `feat:`, `fix(qdrant):`, `docs:`, `refactor:`, and `chore:`; use a short imperative subject in that style. In pull requests, describe the user-visible change, configuration or data migrations, and verification performed. Link related issues and include screenshots or a short recording for Chainlit UI changes.
 
