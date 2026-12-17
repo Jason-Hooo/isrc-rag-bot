@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-from src.rag import MultiTurnRAGService
+from src.rag import create_rag_service
 from src.sheets_logger import log_to_sheet  
 
 TOPICS = {
@@ -33,7 +33,7 @@ TOPIC_WELCOME_MESSAGES = {
     "issues": "那你想聊哪方面的議題呢？我也可以講講一些校園同學們親身經歷的小故事給你聽哦！",
 }
 
-base_service = MultiTurnRAGService(topic="resources")
+base_service = create_rag_service()
 
 @cl.on_chat_start
 async def on_chat_start():
