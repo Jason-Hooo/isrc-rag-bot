@@ -16,4 +16,5 @@ Dockerfile
 README.md
 LICENSE
 images/
+tests/
 keys/

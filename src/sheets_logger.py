@@ -14,15 +14,16 @@ _SCOPES = [
 
 _GOOGLE_APPLICATION_CREDENTIALS = os.getenv("GOOGLE_APPLICATION_CREDENTIALS")
 _SHEET_NAME = os.getenv("GOOGLE_SHEET_NAME")
+_WORKSHEET_NAME = os.getenv("GOOGLE_WORKSHEET_NAME")
 
 
 def _get_gspread_client() -> gspread.Client | None:
     """
     使用服務帳戶金鑰檔案路徑初始化並回傳 gspread client
-    如果缺少金鑰路徑或工作表名稱，則回傳 None
+    如果缺少金鑰路徑、Sheet 名稱或工作表名稱，則回傳 None
     """
-    if not _GOOGLE_APPLICATION_CREDENTIALS or not _SHEET_NAME:
-        print("記得去 .env 填寫 GOOGLE_APPLICATION_CREDENTIALS 或是 GOOGLE_SHEET_NAME")
+    if not _GOOGLE_APPLICATION_CREDENTIALS or not _SHEET_NAME or not _WORKSHEET_NAME:
+        print("記得去 .env 填寫 GOOGLE_APPLICATION_CREDENTIALS、GOOGLE_SHEET_NAME 或是 GOOGLE_WORKSHEET_NAME")
         return None
 
     try:
@@ -55,7 +56,7 @@ def log_to_sheet(
 
     try:
         spreadsheet = client.open(_SHEET_NAME)
-        worksheet = spreadsheet.worksheet("第六版 RAG")
+        worksheet = spreadsheet.worksheet(_WORKSHEET_NAME)
 
         tz_taipei = datetime.timezone(datetime.timedelta(hours=8))
         timestamp = datetime.datetime.now(tz=tz_taipei).strftime("%Y-%m-%d %H:%M:%S")

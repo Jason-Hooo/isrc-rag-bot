@@ -29,3 +29,17 @@ package = false
 # pydantic 2.14 breaks chat memory serialization in llama-index-core, so the bot silently forgets
 # earlier turns. Drop this once llama-index-core supports 2.14+.
 constraint-dependencies = ["opentelemetry-sdk<1.46", "pydantic<2.14"]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "pytest-playwright==0.10.0",
+]
+
+[tool.pytest.ini_options]
+# e2e 需要 Chromium，且 Playwright 會佔用 event loop，因此以 `pytest tests/e2e` 另外執行。
+testpaths = ["tests/unit", "tests/integration"]
+pythonpath = ["."]
+addopts = ["--import-mode=importlib"]
+asyncio_mode = "auto"

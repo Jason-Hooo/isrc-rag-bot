@@ -32,7 +32,23 @@ Follow the existing Python style: four-space indentation, `snake_case` for funct
 
 ## Testing Guidelines
 
-There is no committed test suite or coverage threshold. For changes to retrieval, verify topic/category filtering and fallback behavior with representative local documents or isolated tests using mocked external clients. If adding automated tests, place them in `tests/` and name files `test_*.py`; document any new test dependency and command in the pull request. Run the syntax check above before submitting.
+Run the tests for the layer you changed, plus the syntax check above, before submitting:
+
+```bash
+uv run pytest                        # unit and integration; offline
+uv run playwright install chromium   # once, before the first e2e run
+uv run pytest tests/e2e              # browser tests with fake services; offline
+```
+
+Put each test in the lowest layer that can catch the problem, in a file named `test_*.py`:
+
+- `tests/unit/`: one module, with every dependency faked.
+- `tests/integration/`: the `src/rag/` pipeline with fake models and in-memory Qdrant.
+- `tests/e2e/`: the Chainlit page and `app.py`. Run it separately from the other layers because Playwright occupies the event loop.
+
+Reuse `tests/fakes.py` instead of adding new fakes. Unit and integration tests block external connections. There is no coverage threshold.
+
+`uv run pytest tests/e2e --live` calls paid APIs, reads the Qdrant collection configured in `.env`, and writes to the worksheet named by `E2E_GOOGLE_WORKSHEET_NAME`. Run it only with the user's approval. See `README.md` for the setup.
 
 ## Commit & Pull Request Guidelines
 
