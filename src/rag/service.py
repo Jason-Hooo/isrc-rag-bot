@@ -73,6 +73,7 @@ class MultiTurnRAGService:
                             meta["source_nodes"].extend(nodes)
                             print(f"[INFO] 找到 {len(nodes)} 個參考來源")
 
+                await handler # 事件串流在 workflow 失敗時也會正常結束，await 才會丟出例外。
                 self.ctx = handler.ctx
                 print("[INFO] workflow 執行完成")
             except Exception as e:

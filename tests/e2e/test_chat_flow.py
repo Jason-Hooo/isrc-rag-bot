@@ -1,7 +1,5 @@
 """以假的外部服務操作真正的 Chainlit 頁面"""
 
-import re
-
 import pytest
 from playwright.sync_api import expect
 
@@ -9,6 +7,7 @@ from tests.e2e.pages import THINKING, ChatPage
 from tests.fakes import ISSUES_TEXT, SCHOLARSHIP_TEXT
 
 SOURCE = "[1] 參考資料"
+ERROR = "抱歉，原寶剛剛遇到了一點問題"
 
 
 @pytest.fixture
@@ -83,10 +82,21 @@ def test_greeting_has_no_sources(chat):
     expect(chat.page.get_by_text("資訊來源：")).to_have_count(0)
 
 
-def test_animation_stops_when_service_fails(chat):
+def test_service_failure_shows_error_and_allows_retry(chat, new_logs):
     chat.select_topic("校園資源")
     chat.ask("壞掉")
 
-    # 先等到結束訊息，避免在動畫開始前就通過檢查。
-    expect(chat.page.get_by_text(re.compile("未產生任何回覆|llm failed"))).to_be_visible()
+    expect(chat.page.get_by_text(ERROR)).to_be_visible()
     expect(chat.page.get_by_text(THINKING)).to_have_count(0)
+    assert new_logs() == []
+
+    chat.ask("哈囉")
+    expect(chat.page.get_by_text("你好呀！")).to_be_visible()
+
+
+def test_interrupted_answer_keeps_partial_text(chat):
+    chat.select_topic("校園資源")
+    chat.ask("講到一半")
+
+    expect(chat.page.get_by_text(ERROR)).to_be_visible()
+    expect(chat.page.get_by_text("這是前半段")).to_be_visible()

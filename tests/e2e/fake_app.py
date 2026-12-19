@@ -13,6 +13,7 @@ import src.rag
 import src.sheets_logger
 from tests.fakes import (
     SCHOLARSHIP,
+    BrokenStream,
     ScriptedLLM,
     Search,
     build_index,
@@ -27,6 +28,7 @@ SCRIPT = {
     "說個故事": Search("這是一個測試故事。"),
     "哈囉": "你好呀！",
     "壞掉": RuntimeError("llm failed"),
+    "講到一半": BrokenStream("這是前半段"),
 }
 
 

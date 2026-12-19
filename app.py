@@ -33,6 +33,8 @@ TOPIC_WELCOME_MESSAGES = {
     "issues": "那你想聊哪方面的議題呢？我也可以講講一些校園同學們親身經歷的小故事給你聽哦！",
 }
 
+ERROR_MESSAGE = "抱歉，原寶剛剛遇到了一點問題，請稍後再試一次！"
+
 base_service = create_rag_service()
 
 @cl.on_chat_start
@@ -170,6 +172,8 @@ async def on_message(message: cl.Message):
     except Exception as e:
         await stop_animation()
         print(f"[ERROR] 對話流發生異常: {e}")
+        msg.content = f"{answer_text}\n\n{ERROR_MESSAGE}" if answer_text else ERROR_MESSAGE
+        await msg.update()
         raise e
 
     source_nodes = meta.get("source_nodes", []) or []

@@ -108,10 +108,21 @@ async def test_sessions_do_not_share_history(service, llm):
     assert contents(llm.calls[-1]) == [RESOURCES.system_prompt, "再見"]
 
 
-@pytest.mark.xfail(strict=True, reason="既有 bug：stream_chat() 沒有 await handler，LLM 的例外會被吞掉")
 async def test_llm_error_is_raised(service):
     stream, _ = service.new_session("resources").stream_chat("壞掉")
 
     with pytest.raises(Exception, match="llm failed"):
         async for _ in stream:
             pass
+
+
+async def test_session_recovers_after_llm_error(service, llm):
+    session = service.new_session("resources")
+    await ask(session, "哈囉")
+    with pytest.raises(Exception, match="llm failed"):
+        await ask(session, "壞掉")
+
+    tokens, _ = await ask(session, "再見")
+
+    assert "".join(tokens) == "下次見！"
+    assert "哈囉" in contents(llm.calls[-1])

@@ -62,13 +62,20 @@ class Search:
     categories: tuple[str, ...] = ()
 
 
+@dataclass(frozen=True)
+class BrokenStream:
+    """假 LLM 的回應：串流完 text 後中斷"""
+
+    text: str
+
+
 class ScriptedLLM(MockFunctionCallingLLM):
     """依使用者問題照腳本回應，並記錄每次收到的訊息"""
 
-    _script: dict[str, str | Search | Exception] = PrivateAttr()
+    _script: dict[str, str | Search | BrokenStream | Exception] = PrivateAttr()
     _calls: list[list[ChatMessage]] = PrivateAttr(default_factory=list)
 
-    def __init__(self, script: dict[str, str | Search | Exception]):
+    def __init__(self, script: dict[str, str | Search | BrokenStream | Exception]):
         super().__init__()
         self._script = script
 
@@ -81,6 +88,8 @@ class ScriptedLLM(MockFunctionCallingLLM):
         reply = self._script[question]
         if isinstance(reply, Exception):
             raise reply
+        if isinstance(reply, BrokenStream):
+            return ChatMessage(role="assistant", content=reply.text, additional_kwargs={"broken": True})
         if isinstance(reply, str):
             return ChatMessage(role="assistant", content=reply)
         if messages[-1].role == "tool":
@@ -102,6 +111,8 @@ class ScriptedLLM(MockFunctionCallingLLM):
             for end in range(1, len(text) + 1):
                 partial = ChatMessage(role="assistant", content=text[:end])
                 yield ChatResponse(message=partial, delta=text[end - 1])
+            if message.additional_kwargs.get("broken"):
+                raise RuntimeError("stream failed")
 
         return stream()
 
