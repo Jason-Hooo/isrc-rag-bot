@@ -8,3 +8,9 @@ keys/
 data/
 .files/
 
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars

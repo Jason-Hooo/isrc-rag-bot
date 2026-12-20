@@ -33,7 +33,7 @@ def google(monkeypatch, tmp_path):
     return fake
 
 
-@pytest.mark.parametrize("name", ["_GOOGLE_APPLICATION_CREDENTIALS", "_SHEET_NAME", "_WORKSHEET_NAME"])
+@pytest.mark.parametrize("name", ["_SHEET_NAME", "_WORKSHEET_NAME"])
 def test_missing_setting_skips_logging(google, monkeypatch, name):
     monkeypatch.setattr(sheets_logger, name, None)
 
@@ -58,6 +58,15 @@ def test_missing_key_file_uses_default_credentials(google):
 
     sheets_logger.log_to_sheet(**ENTRY)
 
+    google.gspread.authorize.assert_called_once_with(sentinel.default_credentials)
+
+
+def test_unset_key_path_uses_default_credentials(google, monkeypatch):
+    monkeypatch.setattr(sheets_logger, "_GOOGLE_APPLICATION_CREDENTIALS", None)
+
+    sheets_logger.log_to_sheet(**ENTRY)
+
+    google.auth.default.assert_called_once_with(scopes=sheets_logger._SCOPES)
     google.gspread.authorize.assert_called_once_with(sentinel.default_credentials)
 
 

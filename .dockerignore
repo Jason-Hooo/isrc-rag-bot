@@ -18,3 +18,8 @@ LICENSE
 images/
 tests/
 keys/
+.github/
+infra/
+openspec/
+.pytest_cache/
+CLAUDE.md
