@@ -2,15 +2,14 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-GCP%20Cloud%20Run-4285F4)](https://isrc-rag-bot-185426584977.asia-east1.run.app)
-[![Snyk Badge](https://snyk.io/test/github/Jason-Hooo/isrc-rag-bot/badge.svg?targetFile=requirements.txt)](https://snyk.io/worg/jason-hooo/project/288e622b-4878-4657-906e-573a9501eb0d)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GCP%20Cloud%20Run-4285F4)](https://isrc-rag-bot-l3gsdlvtoq-de.a.run.app)
 [![Project Status: Active](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
 
 An AI-powered conversational assistant "原寶" (Yuan Bao) built with Retrieval-Augmented Generation (RAG) technology, specifically designed for the **Indigenous Student Resource Center (ISRC) at National Chengchi University**. The system provides warm and friendly assistance to students and faculty in querying campus indigenous resources, scholarships, tuition waivers, housing rights, and cultural activities.
 
 ## Demo
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-GCP%20Cloud%20Run-4285F4)](https://isrc-rag-bot-185426584977.asia-east1.run.app)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GCP%20Cloud%20Run-4285F4)](https://isrc-rag-bot-l3gsdlvtoq-de.a.run.app)
 
 ![ISRC RAG Bot Demo](images/isrc-rag-bot-demo.gif)
 
