@@ -23,7 +23,7 @@ variable "service_name" {
 variable "vertex_location" {
   description = "執行 Gemini 的 Vertex AI 區域"
   type        = string
-  default     = "us-central1"
+  default     = "global"
 }
 
 variable "google_sheet_name" {

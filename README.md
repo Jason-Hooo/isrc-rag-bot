@@ -32,7 +32,7 @@ An AI-powered conversational assistant "原寶" (Yuan Bao) built with Retrieval-
 ## Tech Stack
 
 - **RAG Framework**: LlamaIndex (AgentWorkflow for multi-turn conversations and tool calling)
-- **Language Model (LLM)**: Google Gemini 2.5 Flash (`gemini-2.5-flash`)
+- **Language Model (LLM)**: Google Gemini 3.5 Flash (`gemini-3.5-flash`)
 - **Embedding Model**: JinaAI (`jina-embeddings-v3`)
 - **Reranker Model**: JinaAI (`jina-reranker-v2-base-multilingual`)
 - **Vector Database**: Qdrant Cloud
@@ -106,7 +106,7 @@ GOOGLE_APPLICATION_CREDENTIALS=./keys/google-credentials.json
 GOOGLE_CLOUD_PROJECT=your-project-id
 
 # Google Cloud region for running Gemini models
-GOOGLE_CLOUD_LOCATION=us-central1
+GOOGLE_CLOUD_LOCATION=global
 
 # Google Sheet name for conversation logging
 GOOGLE_SHEET_NAME=原資智慧服務 AI 機器人回覆蒐集表
