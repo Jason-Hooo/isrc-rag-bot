@@ -44,8 +44,7 @@ An AI-powered conversational assistant "原寶" (Yuan Bao) built with Retrieval-
 ```
 isrc-rag-bot/
 ├── .chainlit/             # Chainlit configuration files
-│   ├── translations/
-│   └── config.toml
+├── .github/workflows/     # CI, Terraform plan, and deployment
 ├── data/                  # Knowledge base source documents (.txt, .pdf, .docx) (create manually)
 │   ├── 校園資源/
 │   │   ├── 文化活動與社群連結/
@@ -55,27 +54,43 @@ isrc-rag-bot/
 │   │   └── 職涯與發展/
 │   └── 原民議題/
 ├── images/                # Demo GIFs
-│   └── isrc-rag-bot-demo.gif
+├── infra/                 # Terraform for GCP (see infra/README.md)
+│   ├── app/               # Cloud Run service, applied by GitHub Actions
+│   └── bootstrap/         # Foundation resources, applied manually
 ├── keys/                  # Google Cloud Service Account JSON key (create manually)
 │   └── google-credentials.json
+├── openspec/              # Change-planning artifacts (OpenSpec)
 ├── public/                # Static resources
-│   ├── avatars/
-│   │   └── assistant.png
-│   ├── favicon.png
-│   └── theme.json
 ├── src/
-│   ├── rag.py             # RAG core engine (indexing, retrieval, agent workflow)
+│   ├── rag/               # RAG core engine
+│   │   ├── __init__.py    # Public API
+│   │   ├── config.py      # Constants and environment settings
+│   │   ├── index.py       # Qdrant connection, document ingestion, index loading
+│   │   ├── metadata.py    # Topic/category metadata from document paths
+│   │   ├── models.py      # LLM, embedding, reranker, text splitter
+│   │   ├── retrieval.py   # Category filtering, fallback, agent tool
+│   │   ├── service.py     # Chat sessions and service assembly
+│   │   └── topics.py      # Topic definitions and prompts
 │   └── sheets_logger.py   # Google Sheets logging module
+├── tests/
+│   ├── unit/              # Single modules with fake dependencies
+│   ├── integration/       # RAG pipeline with fake models and in-memory Qdrant
+│   ├── e2e/               # Browser tests against the Chainlit app
+│   ├── fakes.py           # Fake models, in-memory Qdrant, sample documents
+│   └── live_checks.py     # Safety checks for tests using real services
 ├── .dockerignore          # Docker ignore file
 ├── .env                   # Environment variables (create manually)
 ├── .env.example           # Environment variables template
 ├── .gitignore
+├── .python-version        # Python version used by uv (3.11)
 ├── app.py                 # Chainlit application frontend
 ├── chainlit.md            # Chainlit welcome page settings
+├── CLAUDE.md              # Repository guidelines for AI coding agents
 ├── Dockerfile             # Docker configuration
 ├── LICENSE                # MIT License
+├── pyproject.toml         # Project metadata and Python dependencies
 ├── README.md              # This file
-└── requirements.txt       # Python dependencies
+└── uv.lock                # Locked dependency versions (managed by uv)
 ```
 
 ## Configuration
@@ -95,6 +110,12 @@ GOOGLE_CLOUD_LOCATION=us-central1
 
 # Google Sheet name for conversation logging
 GOOGLE_SHEET_NAME=原資智慧服務 AI 機器人回覆蒐集表
+
+# Worksheet (tab) in that sheet where conversations are logged
+GOOGLE_WORKSHEET_NAME=第六版 RAG
+
+# Worksheet (tab) used only by the live e2e tests
+E2E_GOOGLE_WORKSHEET_NAME=e2e 測試
 
 # JinaAI API Key (for Embedding and Reranker)
 JINAAI_API_KEY=your-jinaai-api-key
@@ -124,15 +145,11 @@ git clone https://github.com/yourusername/isrc-rag-bot.git
 cd isrc-rag-bot
 ```
 
-2. Create a virtual environment (recommended):
-```bash
-python -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-```
+2. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) if you don't have it yet.
 
-3. Install dependencies:
+3. Install dependencies (uv creates `.venv` automatically):
 ```bash
-pip install -r requirements.txt
+uv sync
 ```
 
 ## Usage
@@ -140,31 +157,46 @@ pip install -r requirements.txt
 Start the Chainlit server:
 
 ```bash
-chainlit run app.py -w
+uv run chainlit run app.py -w
 ```
 
 The web interface will be available at `http://localhost:8000`.
 
-## Docker Deployment
+## Testing
 
-### Build the Docker image:
-
-```bash
-docker build -t isrc-rag-bot:v1 .
-```
-
-### Run the Docker container:
+Unit and integration tests run offline and need neither `.env` nor credentials:
 
 ```bash
-docker run -d -p 8000:8000 \
-  --env-file .env \
-  -v "$(pwd)/keys/google-credentials.json:/app/keys/google-credentials.json" \
-  --name yuan-bao isrc-rag-bot:v1
+uv run pytest
 ```
 
-The web interface will be available at `http://localhost:8000`.
+End-to-end tests drive the real Chainlit page in Chromium, with all external services replaced by fakes. Install the browser once, then run them separately:
 
-On first launch, the system will automatically read all documents under `data/` and build the Qdrant Cloud vector index (this may take some time).
+```bash
+uv run playwright install chromium
+uv run pytest tests/e2e
+```
+
+### Live smoke tests
+
+Live tests use the real Gemini, JinaAI, Qdrant, and Google Sheets services. **They incur API costs**, so they only run with `--live`:
+
+```bash
+uv run pytest tests/e2e --live
+```
+
+Before running them:
+
+- Fill in every variable in `.env`.
+- Add a worksheet (tab) for tests to the Google Sheet named by `GOOGLE_SHEET_NAME`.
+- Make sure the `isrc_rag` collection already contains data. The tests only read from it.
+
+
+## Cloud Deployment
+
+Pushing to `main` runs the tests, builds the image in GitHub Actions, and deploys it to Cloud Run with Terraform. See [infra/README.md](infra/README.md) for the architecture, first-time setup, and rollback.
+
+> On first launch, the system will automatically read all documents under `data/` and build the Qdrant Cloud vector index (this may take some time).
 
 ## How It Works
 

@@ -19,11 +19,11 @@ _WORKSHEET_NAME = os.getenv("GOOGLE_WORKSHEET_NAME")
 
 def _get_gspread_client() -> gspread.Client | None:
     """
-    使用服務帳戶金鑰檔案路徑初始化並回傳 gspread client
-    如果缺少金鑰路徑、Sheet 名稱或工作表名稱，則回傳 None
+    初始化並回傳 gspread client：有金鑰檔時使用金鑰檔，否則使用執行環境的預設憑證（如 Cloud Run 的服務帳戶）
+    如果缺少 Sheet 名稱或工作表名稱，則回傳 None
     """
-    if not _GOOGLE_APPLICATION_CREDENTIALS or not _SHEET_NAME or not _WORKSHEET_NAME:
-        print("記得去 .env 填寫 GOOGLE_APPLICATION_CREDENTIALS、GOOGLE_SHEET_NAME 或是 GOOGLE_WORKSHEET_NAME")
+    if not _SHEET_NAME or not _WORKSHEET_NAME:
+        print("記得去 .env 填寫 GOOGLE_SHEET_NAME 或是 GOOGLE_WORKSHEET_NAME")
         return None
 
     try:

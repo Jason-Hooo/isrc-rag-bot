@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-`app.py` is the Chainlit entry point and owns chat sessions, streaming responses, and source display. `src/rag/` builds the LlamaIndex/Qdrant retrieval workflow; `src/sheets_logger.py` records conversations in Google Sheets. Chainlit settings and translations live in `.chainlit/`, UI assets in `public/`, and the demo GIF in `images/`. Put local knowledge documents under `data/校園資源/<category>/` or `data/原民議題/`; `data/` and service-account files in `keys/` are intentionally ignored by Git. `openspec/` holds change-planning artifacts, not application code.
+`app.py` is the Chainlit entry point and owns chat sessions, streaming responses, and source display. `src/rag/` builds the LlamaIndex/Qdrant retrieval workflow; `src/sheets_logger.py` records conversations in Google Sheets. Chainlit settings and translations live in `.chainlit/`, UI assets in `public/`, and the demo GIF in `images/`. Put local knowledge documents under `data/校園資源/<category>/` or `data/原民議題/`; `data/` and service-account files in `keys/` are intentionally ignored by Git. `openspec/` holds change-planning artifacts, not application code. `infra/` holds the Terraform for GCP: CI applies `infra/app/` on every push to `main`, while the project owner applies `infra/bootstrap/` locally. See `infra/README.md`.
 
 Modules in `src/rag/`:
 
