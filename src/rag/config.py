@@ -8,7 +8,7 @@ BASE_DIR = Path(__file__).resolve().parents[2]
 DATA_DIR = BASE_DIR / "data"
 
 EMBED_MODEL = "jina-embeddings-v3"
-LLM_MODEL = "gemini-2.5-flash"
+LLM_MODEL = "gemini-3.5-flash"
 COLLECTION = "isrc_rag"
 TOP_K = 20
 RERANKER_MODEL = "jina-reranker-v2-base-multilingual"
