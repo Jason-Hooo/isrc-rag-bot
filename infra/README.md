@@ -15,6 +15,8 @@ gcloud init
 gcloud auth application-default login
 gcloud storage buckets create gs://$PROJECT_ID-tfstate --project=$PROJECT_ID --location=asia-east1
 
+terraform -chdir=infra/app init -backend-config="bucket=$PROJECT_ID-tfstate"
+
 cd infra/bootstrap
 terraform init -backend-config="bucket=$PROJECT_ID-tfstate"
 terraform apply -var="project_id=$PROJECT_ID"
