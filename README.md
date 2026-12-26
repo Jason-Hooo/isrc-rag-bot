@@ -28,15 +28,9 @@ An AI-powered conversational assistant "原寶" (Yuan Bao) built with Retrieval-
 - **Streaming Responses**: Real-time token streaming with loading animations
 - **Conversation Logging**: Automatic logging to Google Sheets for analytics and improvement
 
-## Tech Stack
+## System Architecture
 
-- **RAG Framework**: LlamaIndex (AgentWorkflow for multi-turn conversations and tool calling)
-- **Language Model (LLM)**: Google Gemini 3.5 Flash (`gemini-3.5-flash`)
-- **Embedding Model**: JinaAI (`jina-embeddings-v3`)
-- **Reranker Model**: JinaAI (`jina-reranker-v2-base-multilingual`)
-- **Vector Database**: Qdrant Cloud
-- **Frontend Interface**: Chainlit
-- **Conversation Logging**: Google Sheets API (via Service Account)
+![System architecture: a Chainlit UI and LlamaIndex agent on Cloud Run, connected to Gemini, Jina AI, Qdrant Cloud, and Google Sheets](images/isrc-architecture.svg)
 
 ## Project Structure
 
@@ -52,7 +46,7 @@ isrc-rag-bot/
 │   │   ├── 學習與校園生活支持/
 │   │   └── 職涯與發展/
 │   └── 原民議題/
-├── images/                # Demo GIFs
+├── images/                # Demo GIF and architecture diagram
 ├── infra/                 # Terraform for GCP (see infra/README.md)
 │   ├── app/               # Cloud Run service, applied by GitHub Actions
 │   └── bootstrap/         # Foundation resources, applied manually
